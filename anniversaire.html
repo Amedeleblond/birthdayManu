@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Surprise pour Manuella !</title>
+    <style>
+        /* Le fond de la fête */
+        body { margin: 0; background: #0b0118; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Style de la carte d'anniversaire */
+        .card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px #ff00ff;
+            text-align: center;
+            z-index: 100;
+            display: none; /* Cachée au début */
+            max-width: 80%;
+            border: 5px solid #ff00ff;
+        }
+
+        h1 { color: #d63384; font-size: 2.5em; margin-bottom: 10px; }
+        p { color: #333; font-size: 1.2em; line-height: 1.5; }
+        .signature { font-weight: bold; color: #ff00ff; margin-top: 20px; font-style: italic; }
+
+        /* Le bouton magique */
+        #startBtn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 25px 50px;
+            font-size: 24px;
+            background: linear-gradient(45deg, #ff00ff, #00dbde);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 200;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+        #startBtn:hover { transform: translate(-50%, -55%); scale: 1.1; }
+
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+
+    <button id="startBtn">Manuella, clique ici ! 🎁</button>
+
+    <div class="card" id="birthdayCard">
+        <h1>✨ Happy Birthday Manuella! ! ✨</h1>
+        <p>On this very special day, I wish you all the happiness in the world, endless laughter, and that all your dreams come true.</p>
+        <p>You're an amazing person and you deserve a magical day! 🎂🎈</p>
+        <p class="signature">Your friend, Amede</p>
+    </div>
+
+    <audio id="music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const btn = document.getElementById('startBtn');
+        const card = document.getElementById('birthdayCard');
+        const music = document.getElementById('music');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Quand Manuella clique sur le bouton
+        btn.addEventListener('click', () => {
+            btn.style.display = 'none';
+            card.style.display = 'block';
+            music.play();
+            initFireworks();
+        });
+
+        // --- Système de Feux d'artifice ---
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        function createFirework(x, y) {
+            const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+            for (let i = 0; i < 40; i++) {
+                particles.push({
+                    x, y,
+                    dx: (Math.random() - 0.5) * 8,
+                    dy: (Math.random() - 0.5) * 8,
+                    color: color,
+                    life: 80
+                });
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(11, 1, 24, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, i) => {
+                p.x += p.dx;
+                p.y += p.dy;
+                p.dy += 0.05; // Gravité pour que ça retombe
+                p.life--;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+                if (p.life <= 0) particles.splice(i, 1);
+            });
+
+            if (Math.random() < 0.08) createFirework(Math.random() * canvas.width, Math.random() * canvas.height * 0.7);
+            requestAnimationFrame(draw);
+        }
+
+        function initFireworks() { draw(); }
+        
+        window.onresize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        };
+    </script>
+</body>
+</html>
